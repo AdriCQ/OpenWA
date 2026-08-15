@@ -39,6 +39,11 @@ COPY scripts/postinstall.js ./scripts/
 # variable, so docker-compose.yml's `NODE_ENV=${NODE_ENV:-production}` leaks NODE_ENV=production
 # into this stage and a bare `npm ci` would skip @nestjs/cli → `sh: 1: nest: not found` (exit 127).
 # (docker-compose.dev.yml hardcodes NODE_ENV=development, which is why the dev build never hit this.)
+# The builder only compiles TS and builds the dashboard — it never launches a browser — so skip
+# puppeteer's postinstall browser download. Google archives chrome-for-testing builds (~2 months),
+# so a pinned chrome-headless-shell can 403 mid-install and kill the build (puppeteer@24 reads
+# PUPPETEER_SKIP_DOWNLOAD; PUPPETEER_SKIP_CHROMIUM_DOWNLOAD is the pre-v23 spelling).
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 RUN npm ci --include=dev
 
 # Copy source code
