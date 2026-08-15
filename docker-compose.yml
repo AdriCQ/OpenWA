@@ -1,5 +1,6 @@
 # OpenWA - Docker Compose Configuration
 # Smart Orchestration with Profiles
+name: openwa
 
 services:
   # ===== CORE: Docker Socket Proxy (sole container with /var/run/docker.sock access) =====
@@ -381,8 +382,9 @@ services:
     volumes:
       - minio-data:/data
     ports:
-      - '127.0.0.1:9000:9000'
-      - '127.0.0.1:9001:9001'
+      # Host-side ports configurable from .env (MINIO_PORT = S3 API, MINIO_CONSOLE_PORT = web console)
+      - '127.0.0.1:${MINIO_PORT:-9000}:9000'
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001'
     healthcheck:
       test: ['CMD', 'curl', '-f', 'http://localhost:9000/minio/health/live']
       interval: 10s
